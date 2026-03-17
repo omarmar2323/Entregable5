@@ -150,6 +150,29 @@ h1, h2, h3 {
     color: var(--text-muted);
 }
 
+/* Ejercicios resueltos con LaTeX */
+.ejercicio-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.ecuacion-title {
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+}
+
+.ejercicio-latex {
+    font-size: 1.1rem;
+    color: var(--light-green);
+    padding: 0.25rem 0;
+}
+
+.ejercicio-desc {
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
 .border-success-subtle {
     border-color: rgba(32, 201, 151, 0.3) !important;
 }
@@ -203,4 +226,22 @@ main.container {
 
 ::-webkit-scrollbar-thumb:hover {
     background: var(--accent-green);
+}
+
+/* Animacion para nuevos items en la lista */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+        background: rgba(32, 201, 151, 0.3);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+        background: transparent;
+    }
+}
+
+.list-group-item.new-item {
+    animation: slideIn 0.5s ease-out;
 }

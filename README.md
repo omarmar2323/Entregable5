@@ -18,11 +18,14 @@ Esta aplicación permite:
 | Característica | Descripción |
 |----------------|-------------|
 | Resolución de ecuaciones | Ecuaciones lineales y cuadráticas, incluyendo raíces complejas |
+| Validación de entrada | Detecta expresiones incompletas (sin signo `=`) |
+| Visualización LaTeX | Resultados renderizados con MathJax |
 | Persistencia | Almacenamiento en PostgreSQL de usuarios y ejercicios |
+| Detección de duplicados | Evita recalcular ecuaciones equivalentes |
 | Interfaz web | Bootstrap 5 con diseño en tonos verdes |
 | API documentada | Swagger/OpenAPI integrado |
-| Contenedorización | Docker y docker-compose |
-| Pruebas | Pytest para pruebas unitarias |
+| Contenedorización | Docker y docker-compose (usuario no-root) |
+| Pruebas | Pytest con 35 tests unitarios |
 
 ---
 
@@ -184,7 +187,8 @@ docker-compose down -v
 
 1. **Página de inicio (`/`)**: Ingresar nombre de usuario (opcional, por defecto "anónimo")
 2. **Solver (`/solver/{nombre}`)**: Escribir ecuaciones y resolverlas
-3. Ver historial de ejercicios resueltos
+3. Ver historial de ejercicios resueltos con resultados en formato LaTeX
+4. Botón **"Regresar"** para volver a la página de inicio
 
 ### Ejemplos de Ecuaciones Soportadas
 
@@ -195,6 +199,8 @@ docker-compose down -v
 | `x^2 - 4 = 0` | Cuadrática | x₁ = 2, x₂ = -2 |
 | `x*x + 2x + 1 = 0` | Cuadrática | x₁ = x₂ = -1 |
 | `x^2 + 1 = 0` | Cuadrática (compleja) | x₁ = -i, x₂ = i |
+| `x + 213 = 2x - 1` | Lineal (ambos lados) | x₁ = 214 |
+| `x + 2` | Sin signo igual | Error: expresión incompleta |
 
 ### Mensajes de Resultado
 
@@ -202,6 +208,7 @@ docker-compose down -v
 - **"solucion de dos raices reales diferentes"**: Discriminante > 0
 - **"solucion de dos raices reales iguales"**: Discriminante = 0
 - **"solucion de dos raices imaginarias"**: Discriminante < 0
+- **"expresion incompleta"**: Falta el signo `=` en la ecuación
 - **"ecuacion inconsistente"**: a=0 y b=0
 - **"ecuacion fuera de alcance"**: Grado > 2
 
@@ -231,7 +238,7 @@ curl -X POST http://localhost:5000/find \
 ```json
 {
   "usuario": "test",
-  "equation": "(x**2-4)-(0)",
+  "equation": "x^2 - 4 = 0",
   "x1": "2",
   "x2": "-2",
   "description": "solucion de dos raices reales diferentes",
@@ -239,6 +246,8 @@ curl -X POST http://localhost:5000/find \
   "source": "solver"
 }
 ```
+
+> **Nota:** El campo `equation` muestra la ecuación tal como el usuario la escribió. Internamente se usa una forma normalizada para detectar ecuaciones equivalentes.
 
 ---
 
@@ -297,11 +306,27 @@ La aplicación verifica la variable de entorno `INLOCAL`:
 |-------|------|-------------|
 | id | INTEGER (PK) | Identificador único |
 | id_usuario | INTEGER (FK) | Referencia a usuarios |
-| ecuacion | VARCHAR(255) | Ecuación normalizada |
+| ecuacion | VARCHAR(255) | Ecuación original (como la escribió el usuario) |
+| ecuacion_normalizada | VARCHAR(255) | Forma normalizada para detectar duplicados |
 | x1 | VARCHAR(120) | Primera solución |
 | x2 | VARCHAR(120) | Segunda solución |
+| latex | VARCHAR(500) | Representación LaTeX del resultado |
 | description | VARCHAR(255) | Tipo de solución |
 | creado_en | DATETIME | Fecha de creación |
+
+---
+
+## Migraciones de Base de Datos
+
+Si ya tienes una base de datos de una versión anterior, ejecuta las siguientes migraciones:
+
+```sql
+-- Agregar columna para ecuación normalizada (búsqueda de duplicados)
+ALTER TABLE ejercicios ADD COLUMN IF NOT EXISTS ecuacion_normalizada VARCHAR(255);
+
+-- Agregar columna para representación LaTeX
+ALTER TABLE ejercicios ADD COLUMN IF NOT EXISTS latex VARCHAR(500);
+```
 
 ---
 

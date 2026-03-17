@@ -14,10 +14,13 @@ def _database_uri_from_values(db_host: str, db_port: str, db_name: str, db_user:
 
 
 def load_db_settings() -> dict:
-    load_dotenv(BASE_DIR / ".env")
+    # Verificar si INLOCAL existe como variable del sistema ANTES de cargar .env
+    # Docker pasa INLOCAL via env_file, ejecucion local no la tiene
+    inlocal = os.environ.get("INLOCAL")
 
-    inlocal = os.getenv("INLOCAL")
     if inlocal == "entregable5":
+        # Ejecutando dentro de Docker: cargar variables del .env
+        load_dotenv(BASE_DIR / ".env")
         return {
             "db_host": os.getenv("DB_HOST", "localhost"),
             "db_port": os.getenv("DB_PORT", "5432"),
@@ -27,6 +30,7 @@ def load_db_settings() -> dict:
             "source": "env",
         }
 
+    # Ejecucion local: usar settingsDB.json
     with open(SETTINGS_DB_PATH, "r", encoding="utf-8") as settings_file:
         file_settings = json.load(settings_file)
 

@@ -109,10 +109,16 @@ class Test_solve_equation_edge_cases:
 class Test_solve_equation_various_formats:
     """Pruebas para diferentes formatos de entrada."""
 
-    def test_equation_without_equals(self):
+    def test_equation_without_equals_is_incomplete(self):
         result = solve_equation("x + 1")
-        assert result["status"] == "ok"
-        assert result["x1"] == "-1"
+        assert result["status"] == "incomplete"
+        assert result["description"] == "expresion incompleta"
+        assert result["x1"] is None
+
+    def test_expression_without_equals(self):
+        result = solve_equation("x + 2")
+        assert result["status"] == "incomplete"
+        assert result["description"] == "expresion incompleta"
 
     def test_equation_right_side_nonzero(self):
         result = solve_equation("x = 5")

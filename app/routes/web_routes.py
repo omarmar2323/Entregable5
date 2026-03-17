@@ -159,7 +159,7 @@ def find_view():
     if resultado["status"] in {"ok", "inconsistent", "out_of_scope", "error"}:
         exercise_found = ejercicios_schema.query.filter_by(
             id_usuario=usuario.id,
-            ecuacion=resultado["normalized"],
+            ecuacion_normalizada=resultado["normalized"],
         ).first()
 
         if exercise_found:
@@ -170,7 +170,7 @@ def find_view():
                     "x1": exercise_found.x1,
                     "x2": exercise_found.x2,
                     "description": exercise_found.description,
-                    "latex": resultado["latex"],
+                    "latex": exercise_found.latex or resultado["latex"],
                     "source": "database",
                 }
             )
@@ -178,9 +178,11 @@ def find_view():
     if resultado["status"] == "ok":
         nuevo_ejercicio = ejercicios_schema(
             id_usuario=usuario.id,
-            ecuacion=resultado["normalized"],
+            ecuacion=resultado["original"],
+            ecuacion_normalizada=resultado["normalized"],
             x1=resultado["x1"],
             x2=resultado["x2"],
+            latex=resultado["latex"],
             description=resultado["description"],
         )
         db.session.add(nuevo_ejercicio)
@@ -189,7 +191,7 @@ def find_view():
     return jsonify(
         {
             "usuario": usuario.usuario,
-            "equation": resultado["normalized"],
+            "equation": resultado["original"],
             "x1": resultado["x1"],
             "x2": resultado["x2"],
             "description": resultado["description"],

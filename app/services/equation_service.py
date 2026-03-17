@@ -21,6 +21,20 @@ def _normalize_equation(raw_equation: str) -> str:
 
 
 def solve_equation(raw_equation: str) -> dict:
+    original = raw_equation.strip()
+
+    # Validar que sea una ecuación completa (debe contener "=")
+    if "=" not in raw_equation:
+        return {
+            "x1": None,
+            "x2": None,
+            "description": "expresion incompleta",
+            "latex": "",
+            "status": "incomplete",
+            "normalized": original,
+            "original": original,
+        }
+
     normalized = _normalize_equation(raw_equation)
 
     try:
@@ -33,6 +47,7 @@ def solve_equation(raw_equation: str) -> dict:
             "latex": "",
             "status": "error",
             "normalized": normalized,
+            "original": original,
         }
 
     polynomial = sp.Poly(expr, x)
@@ -44,6 +59,7 @@ def solve_equation(raw_equation: str) -> dict:
             "latex": "",
             "status": "error",
             "normalized": normalized,
+            "original": original,
         }
 
     degree = polynomial.degree()
@@ -55,6 +71,7 @@ def solve_equation(raw_equation: str) -> dict:
             "latex": "",
             "status": "out_of_scope",
             "normalized": normalized,
+            "original": original,
         }
 
     coeffs = polynomial.all_coeffs()
@@ -74,6 +91,7 @@ def solve_equation(raw_equation: str) -> dict:
             "latex": "",
             "status": "inconsistent",
             "normalized": normalized,
+            "original": original,
         }
 
     solutions = sp.solve(sp.Eq(expr, 0), x)
@@ -109,4 +127,5 @@ def solve_equation(raw_equation: str) -> dict:
         "latex": latex_result,
         "status": "ok",
         "normalized": normalized,
+        "original": original,
     }

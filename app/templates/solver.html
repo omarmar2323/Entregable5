@@ -11,7 +11,10 @@
                 <input type="hidden" name="usuario" id="usuario" value="{{ usuario.usuario }}">
                 <label for="equation" class="form-label text-light">Ecuacion</label>
                 <input type="text" id="equation" name="equation" class="form-control form-control-lg" placeholder="ax^2 + bx + c = 0" required>
-                <button type="submit" class="btn btn-success mt-3 px-4">Resolver</button>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-success px-4">Resolver</button>
+                    <a href="{{ url_for('web_blueprint.index_view') }}" class="btn btn-outline-light px-4">Regresar</a>
+                </div>
             </form>
 
             <div class="result-box mt-4" id="result-box">
@@ -26,15 +29,15 @@
     <div class="col-lg-5">
         <div class="glass-card p-4">
             <h3 class="h5 text-success">Ejercicios resueltos</h3>
-            <ul class="list-group list-group-flush mt-3">
+            <ul id="ejercicios-list" class="list-group list-group-flush mt-3">
                 {% for item in ejercicios %}
-                <li class="list-group-item bg-transparent text-light border-success-subtle">
-                    <div><strong>{{ item.ecuacion }}</strong></div>
-                    <div>x1: {{ item.x1 }} {% if item.x2 %}| x2: {{ item.x2 }}{% endif %}</div>
-                    <small>{{ item.description }}</small>
+                <li class="list-group-item bg-transparent text-light border-success-subtle ejercicio-item">
+                    <div class="ecuacion-title"><strong>{{ item.ecuacion }}</strong></div>
+                    <div class="ejercicio-latex">{% if item.latex %}\({{ item.latex }}\){% else %}x₁ = {{ item.x1 }}{% if item.x2 %}, x₂ = {{ item.x2 }}{% endif %}{% endif %}</div>
+                    <small class="ejercicio-desc">{{ item.description }}</small>
                 </li>
                 {% else %}
-                <li class="list-group-item bg-transparent text-light border-success-subtle">
+                <li class="list-group-item bg-transparent text-light border-success-subtle empty-message">
                     No hay ejercicios guardados aun.
                 </li>
                 {% endfor %}
@@ -48,6 +51,30 @@ const form = document.getElementById("solver-form");
 const resultMessage = document.getElementById("result-message");
 const resultValues = document.getElementById("result-values");
 const resultLatex = document.getElementById("result-latex");
+const ejerciciosList = document.getElementById("ejercicios-list");
+
+function addEjercicioToList(data) {
+    // Remover mensaje "No hay ejercicios" si existe
+    const emptyMsg = ejerciciosList.querySelector(".empty-message");
+    if (emptyMsg) emptyMsg.remove();
+
+    const li = document.createElement("li");
+    li.className = "list-group-item bg-transparent text-light border-success-subtle new-item ejercicio-item";
+    
+    const latexContent = data.latex ? `\\(${data.latex}\\)` : `x₁ = ${data.x1 ?? '-'}${data.x2 ? ', x₂ = ' + data.x2 : ''}`;
+    
+    li.innerHTML = `
+        <div class="ecuacion-title"><strong>${data.equation}</strong></div>
+        <div class="ejercicio-latex">${latexContent}</div>
+        <small class="ejercicio-desc">${data.description}</small>
+    `;
+    ejerciciosList.insertBefore(li, ejerciciosList.firstChild);
+    
+    // Renderizar LaTeX del nuevo elemento
+    if (data.latex && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([li]);
+    }
+}
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -62,15 +89,21 @@ form.addEventListener("submit", async (event) => {
 
     const data = await response.json();
     resultMessage.textContent = data.description || "Sin resultado";
-    resultValues.textContent = `x1: ${data.x1 ?? '-'} | x2: ${data.x2 ?? '-'}`;
 
     if (data.latex) {
+        resultValues.textContent = "";
         resultLatex.innerHTML = `\\(${data.latex}\\)`;
         if (window.MathJax && window.MathJax.typesetPromise) {
             window.MathJax.typesetPromise([resultLatex]);
         }
     } else {
+        resultValues.textContent = `x₁ = ${data.x1 ?? '-'}${data.x2 ? ' | x₂ = ' + data.x2 : ''}`;
         resultLatex.textContent = "";
+    }
+
+    // Agregar al listado si es una solucion nueva
+    if (data.source === "solver" && data.x1 !== null) {
+        addEjercicioToList(data);
     }
 });
 </script>
