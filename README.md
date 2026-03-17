@@ -153,7 +153,7 @@ La aplicación estará disponible en: `http://localhost:5000`
 #### 1. Construir y levantar los servicios
 
 ```bash
-docker-compose up --build
+docker-compose up -d --build
 ```
 
 Este comando:
