@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="glass-card p-4">
+            <h2 class="fw-bold text-success">Hola, {{ usuario.usuario }}</h2>
+            <p class="text-light-green mb-4">Escribe una ecuacion (ejemplo: 2x = 1, x^2 + 1 = 0, x*x + 2x + 1 = 0).</p>
+
+            <form id="solver-form">
+                <input type="hidden" name="usuario" id="usuario" value="{{ usuario.usuario }}">
+                <label for="equation" class="form-label text-light">Ecuacion</label>
+                <input type="text" id="equation" name="equation" class="form-control form-control-lg" placeholder="ax^2 + bx + c = 0" required>
+                <button type="submit" class="btn btn-success mt-3 px-4">Resolver</button>
+            </form>
+
+            <div class="result-box mt-4" id="result-box">
+                <h5 class="mb-2">Resultado</h5>
+                <p id="result-message" class="mb-1">Aun sin resolver</p>
+                <p id="result-values" class="mb-1"></p>
+                <div id="result-latex"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="glass-card p-4">
+            <h3 class="h5 text-success">Ejercicios resueltos</h3>
+            <ul class="list-group list-group-flush mt-3">
+                {% for item in ejercicios %}
+                <li class="list-group-item bg-transparent text-light border-success-subtle">
+                    <div><strong>{{ item.ecuacion }}</strong></div>
+                    <div>x1: {{ item.x1 }} {% if item.x2 %}| x2: {{ item.x2 }}{% endif %}</div>
+                    <small>{{ item.description }}</small>
+                </li>
+                {% else %}
+                <li class="list-group-item bg-transparent text-light border-success-subtle">
+                    No hay ejercicios guardados aun.
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+const form = document.getElementById("solver-form");
+const resultMessage = document.getElementById("result-message");
+const resultValues = document.getElementById("result-values");
+const resultLatex = document.getElementById("result-latex");
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const equation = document.getElementById("equation").value;
+    const usuario = document.getElementById("usuario").value;
+
+    const response = await fetch("{{ url_for('web_blueprint.find_view') }}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ equation, usuario })
+    });
+
+    const data = await response.json();
+    resultMessage.textContent = data.description || "Sin resultado";
+    resultValues.textContent = `x1: ${data.x1 ?? '-'} | x2: ${data.x2 ?? '-'}`;
+
+    if (data.latex) {
+        resultLatex.innerHTML = `\\(${data.latex}\\)`;
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([resultLatex]);
+        }
+    } else {
+        resultLatex.textContent = "";
+    }
+});
+</script>
+{% endblock %}
