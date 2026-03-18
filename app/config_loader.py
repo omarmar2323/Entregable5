@@ -1,4 +1,3 @@
-import json
 import os
 from pathlib import Path
 
@@ -6,7 +5,6 @@ from dotenv import load_dotenv
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SETTINGS_DB_PATH = BASE_DIR / "settingsDB.json"
 
 
 def _database_uri_from_values(db_host: str, db_port: str, db_name: str, db_user: str, db_password: str) -> str:
@@ -19,28 +17,26 @@ def load_db_settings() -> dict:
     inlocal = os.environ.get("INLOCAL")
 
     if inlocal == "entregable5":
-        # Ejecutando dentro de Docker: cargar variables del .env
-        load_dotenv(BASE_DIR / ".env")
+        # INLOCAL existe en las variables de entorno del sistema (Docker o configuracion manual)
+        # Cargar el resto de settings directamente desde variables de entorno usando os
         return {
-            "db_host": os.getenv("DB_HOST", "localhost"),
-            "db_port": os.getenv("DB_PORT", "5432"),
-            "db_name": os.getenv("DB_NAME", "entregable5_db"),
-            "db_user": os.getenv("DB_USER", "entregable5_user"),
-            "db_password": os.getenv("DB_PASSWORD", "entregable5_pass"),
-            "source": "env",
+            "db_host": os.environ.get("DB_HOST", "localhost"),
+            "db_port": os.environ.get("DB_PORT", "5432"),
+            "db_name": os.environ.get("DB_NAME", "entregable5_db"),
+            "db_user": os.environ.get("DB_USER", "entregable5_user"),
+            "db_password": os.environ.get("DB_PASSWORD", "entregable5_pass"),
+            "source": "env_system",
         }
 
-    # Ejecucion local: usar settingsDB.json
-    with open(SETTINGS_DB_PATH, "r", encoding="utf-8") as settings_file:
-        file_settings = json.load(settings_file)
-
+    # INLOCAL no existe en el sistema: leer directamente del archivo .env
+    load_dotenv(BASE_DIR / ".env")
     return {
-        "db_host": str(file_settings.get("DB_HOST", "localhost")),
-        "db_port": str(file_settings.get("DB_PORT", 5432)),
-        "db_name": str(file_settings.get("DB_NAME", "entregable5_db")),
-        "db_user": str(file_settings.get("DB_USER", "entregable5_user")),
-        "db_password": str(file_settings.get("DB_PASSWORD", "entregable5_pass")),
-        "source": "settings_file",
+        "db_host": os.getenv("DB_HOST", "localhost"),
+        "db_port": os.getenv("DB_PORT", "5432"),
+        "db_name": os.getenv("DB_NAME", "entregable5_db"),
+        "db_user": os.getenv("DB_USER", "entregable5_user"),
+        "db_password": os.getenv("DB_PASSWORD", "entregable5_pass"),
+        "source": "env_file",
     }
 
 

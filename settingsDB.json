@@ -1,7 +1,0 @@
-{
-  "DB_HOST": "localhost",
-  "DB_PORT": 5432,
-  "DB_NAME": "entregable5_db",
-  "DB_USER": "entregable5_user",
-  "DB_PASSWORD": "entregable5_pass"
-}
