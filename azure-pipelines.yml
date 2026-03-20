@@ -1,7 +1,7 @@
 trigger:
   branches:
     include:
-      - main
+      - master
 
 variables:
   azureServiceConnection: "SC-AZURE4"
