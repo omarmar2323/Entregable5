@@ -4,8 +4,7 @@ trigger:
       - main
  
 variables:
-  acrName: 'acrentregable5op'
-  imageName: 'entregable5-app'
+  imageName: 'acrentregable5op.azurecr.io/entregable5-app'
   imageTag: '$(Build.BuildId)'
   acrLoginServer: 'acrentregable5op.azurecr.io'
   artifactName: 'drop-$(Build.BuildId)'
