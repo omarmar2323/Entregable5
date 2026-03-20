@@ -86,41 +86,20 @@ stages:
   dependsOn: BuildAndPush
   jobs:
   - job: deploy
-    displayName: "Deploy to ACI"
+    displayName: "Deploy to Azure Container Apps"
     steps:
     - task: AzureCLI@2
-      displayName: "Create/Update ACI"
+      displayName: "Update Azure Container App"
       inputs:
         azureSubscription: "$(azureServiceConnection)"
         scriptType: ps
         scriptLocation: inlineScript
         inlineScript: |
           $ErrorActionPreference = "Stop"
-
           $IMAGE = "$(acrName).azurecr.io/$(imageName):$(imageTag)"
 
-          Write-Host "== Getting ACR credentials =="
-          $ACR_USER = az acr credential show -n $(acrName) --query "username" -o tsv
-          $ACR_PASS = az acr credential show -n $(acrName) --query "passwords[0].value" -o tsv
-
-          Write-Host "== Deleting previous ACI if exists =="
-          az container delete -g $(resourceGroup) -n $(aciName) --yes 2>$null
-
-          Write-Host "== Creating ACI (Linux) =="
-          az container create `
-            -g $(resourceGroup) `
-            -n $(aciName) `
-            --os-type Linux `
-            --image $IMAGE `
-            --cpu 1 `
-            --memory 1.5 `
-            --registry-login-server "$(acrName).azurecr.io" `
-            --registry-username $ACR_USER `
-            --registry-password $ACR_PASS `
-            --dns-name-label "$(dnsLabel)" `
-            --ports $(containerPort) `
-            --location $(location)
-
-          Write-Host "== Getting public URL =="
-          $FQDN = az container show -g $(resourceGroup) -n $(aciName) --query "ipAddress.fqdn" -o tsv
-          Write-Host "✅ URL: http://$FQDN:$(containerPort)"
+          Write-Host "== Updating Azure Container App =="
+          az containerapp update `
+            --name entregable5-app `
+            --resource-group $(resourceGroup) `
+            --image $IMAGE
