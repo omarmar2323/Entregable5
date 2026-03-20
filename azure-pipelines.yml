@@ -43,7 +43,7 @@ stages:
     steps:
     - task: Docker@2
       inputs:
-        containerRegistry: 'acrentregable5op-connection'
+        containerRegistry: 'acrentregable5op'
         repository: '$(imageName)'
         command: 'buildAndPush'
         Dockerfile: '**/Dockerfile'
