@@ -4,7 +4,7 @@ trigger:
       - main
 
 variables:
-  azureServiceConnection: "SC-AZURE2"
+  azureServiceConnection: "SC-AZURE3"
   resourceGroup: "rg-entregable4"
   location: "eastus2"
   acrName: "acrentregable5op"
