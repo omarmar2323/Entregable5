@@ -15,7 +15,7 @@ variables:
   dnsLabel: "entregable5$(Build.BuildId)"
 
 pool:
-  vmImage: 'ubuntu-latest'
+  name: "Default"
 
 stages:
 
